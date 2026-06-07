@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Protein">
+<meta name="theme-color" content="#7c5cff">
+<title>Protein Tracker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237c5cff'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237c5cff'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href='data:application/json,{"name":"Protein Tracker","short_name":"Protein","start_url":".","display":"standalone","background_color":"%23faf8ff","theme_color":"%237c5cff","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%237c5cff%27/%3E%3Ctext x=%2750%27 y=%2768%27 font-size=%2756%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27sans-serif%27 font-weight=%27bold%27%3EP%3C/text%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml"}]}'>
+<style>
+  :root{
+    --bg:#faf8ff; --card:#ffffff; --ink:#241c3b; --muted:#8a82a3;
+    --brand:#7c5cff; --brand-soft:#efeaff; --green:#22b573; --green-soft:#e3f7ee;
+    --amber:#f0a020; --line:#ece8f5; --shadow:0 2px 14px rgba(70,50,140,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    overscroll-behavior-y:none}
+  body{padding-bottom:84px;max-width:560px;margin:0 auto;min-height:100vh}
+  .pad{padding:16px}
+  h1,h2,h3{margin:0}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  .topbar{padding:18px 16px 8px;display:flex;justify-content:space-between;align-items:flex-end}
+  .topbar .date{font-size:13px;color:var(--muted)}
+  .topbar h1{font-size:22px;font-weight:800;letter-spacing:-.3px}
+  .navday{background:var(--card);border:1px solid var(--line);border-radius:10px;
+    width:34px;height:34px;font-size:17px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+  /* ring */
+  .ringcard{background:var(--card);border-radius:22px;box-shadow:var(--shadow);
+    padding:22px;margin:0 16px;display:flex;align-items:center;gap:18px}
+  .ringwrap{position:relative;width:128px;height:128px;flex-shrink:0}
+  .ringwrap svg{transform:rotate(-90deg)}
+  .ringtext{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ringtext .big{font-size:30px;font-weight:800;line-height:1}
+  .ringtext .sub{font-size:12px;color:var(--muted);margin-top:3px}
+  .ringside{flex:1}
+  .ringside .lab{font-size:13px;color:var(--muted)}
+  .ringside .remain{font-size:19px;font-weight:700;margin:2px 0 12px}
+  .mini{display:flex;gap:8px;flex-wrap:wrap}
+  .chip2{background:var(--brand-soft);color:var(--brand);border-radius:20px;
+    padding:6px 11px;font-size:12px;font-weight:600}
+  .chip2.g{background:var(--green-soft);color:var(--green)}
+  /* meals */
+  .meal{background:var(--card);border-radius:18px;box-shadow:var(--shadow);margin:14px 16px;overflow:hidden}
+  .meal h3{font-size:15px;padding:14px 16px 6px;display:flex;justify-content:space-between;align-items:center}
+  .meal h3 .mt{color:var(--muted);font-weight:600;font-size:13px}
+  .item{display:flex;align-items:center;justify-content:space-between;padding:9px 16px;border-top:1px solid var(--line)}
+  .item .nm{font-size:14px}
+  .item .gr{font-size:13px;color:var(--muted);font-weight:600}
+  .item .del{color:#d65a5a;font-size:18px;padding:0 4px;margin-left:6px}
+  .addbtn{width:100%;text-align:left;padding:11px 16px;color:var(--brand);
+    font-weight:600;font-size:14px;border-top:1px solid var(--line)}
+  /* habit cards */
+  .habits{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 16px}
+  .hcard{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:14px}
+  .hcard .ht{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:8px}
+  .stepper{display:flex;align-items:center;justify-content:space-between}
+  .stepper button{width:32px;height:32px;border-radius:10px;background:var(--brand-soft);
+    color:var(--brand);font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .stepper .val{font-size:20px;font-weight:800}
+  .stepper .val small{font-size:12px;color:var(--muted);font-weight:600}
+  .toggles{display:flex;gap:8px}
+  .tg{flex:1;padding:9px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);
+    font-size:13px;font-weight:600;color:var(--muted);text-align:center}
+  .tg.on{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+  .sleepin{width:100%;border:none;background:var(--bg);border-radius:12px;padding:10px;
+    font-size:18px;font-weight:700;text-align:center;color:var(--ink);font-family:inherit}
+  /* tabbar */
+  .tabbar{position:fixed;bottom:0;left:0;right:0;max-width:560px;margin:0 auto;
+    background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+    display:flex;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:50}
+  .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+    font-size:11px;color:var(--muted);font-weight:600}
+  .tabbar button.on{color:var(--brand)}
+  .tabbar svg{width:23px;height:23px}
+  .view{display:none}.view.on{display:block}
+  /* modal */
+  .scrim{position:fixed;inset:0;background:rgba(30,20,60,.45);z-index:100;display:none;align-items:flex-end}
+  .scrim.on{display:flex}
+  .sheet{background:var(--card);width:100%;max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;
+    max-height:88vh;display:flex;flex-direction:column;animation:up .25s ease}
+  @keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .sheet .sh-h{padding:16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+  .sheet .sh-h h3{font-size:16px}
+  .sheet .sh-h .x{font-size:22px;color:var(--muted)}
+  .search{margin:12px 16px;display:flex;gap:8px}
+  .search input{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font-size:15px;font-family:inherit;outline:none}
+  .search input:focus{border-color:var(--brand)}
+  .foodlist{overflow-y:auto;padding:0 16px 16px;-webkit-overflow-scrolling:touch}
+  .frow{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+  .frow .fl .fn{font-size:15px;font-weight:600}
+  .frow .fl .fp{font-size:12px;color:var(--muted)}
+  .frow .add{background:var(--brand);color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;font-size:14px}
+  .customrow{display:flex;gap:8px;padding:14px 16px;border-top:1px solid var(--line);align-items:center}
+  .customrow input{border:1.5px solid var(--line);border-radius:10px;padding:10px;font-size:15px;font-family:inherit;outline:none}
+  .customrow .cn{flex:2;min-width:0}.customrow .cg{flex:1;min-width:0;text-align:center}
+  .customrow .add{background:var(--green);color:#fff;border-radius:10px;padding:10px 14px;font-weight:700;white-space:nowrap}
+  /* stats */
+  .statcard{background:var(--card);border-radius:18px;box-shadow:var(--shadow);margin:14px 16px;padding:16px}
+  .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 16px}
+  .sg{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:14px}
+  .sg .n{font-size:26px;font-weight:800}.sg .l{font-size:12px;color:var(--muted);margin-top:2px}
+  .bars{display:flex;align-items:flex-end;gap:6px;height:150px;margin-top:14px}
+  .barwrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+  .bar{width:100%;border-radius:6px 6px 0 0;background:var(--brand);min-height:3px;transition:height .3s;position:relative}
+  .bar.hit{background:var(--green)}
+  .bar .bv{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:10px;color:var(--muted);font-weight:600}
+  .barwrap .bd{font-size:10px;color:var(--muted)}
+  .goalline{position:relative;height:0;border-top:2px dashed var(--amber);margin-top:2px}
+  /* history */
+  .hrow{background:var(--card);border-radius:14px;box-shadow:var(--shadow);margin:10px 16px;padding:13px 15px;display:flex;justify-content:space-between;align-items:center}
+  .hrow .hd{font-size:14px;font-weight:600}
+  .hrow .hsub{font-size:12px;color:var(--muted);margin-top:2px}
+  .hrow .hg{font-size:18px;font-weight:800}
+  .hrow .hg small{font-size:12px;color:var(--muted);font-weight:600}
+  .badge{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:7px;vertical-align:middle}
+  .badge.g{background:var(--green)}.badge.a{background:var(--amber)}
+  /* settings */
+  .setrow{background:var(--card);border-radius:14px;box-shadow:var(--shadow);margin:10px 16px;padding:14px 16px}
+  .setrow label{font-size:13px;color:var(--muted);font-weight:600;display:block;margin-bottom:7px}
+  .setrow input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px;font-size:16px;font-family:inherit;outline:none}
+  .btn{display:block;width:calc(100% - 32px);margin:10px 16px;padding:13px;border-radius:13px;
+    font-size:15px;font-weight:700;text-align:center}
+  .btn.p{background:var(--brand);color:#fff}.btn.o{background:var(--card);color:var(--brand);box-shadow:var(--shadow)}
+  .btn.d{background:#fff0f0;color:#d65a5a}
+  .empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:14px}
+  .hint{font-size:12px;color:var(--muted);margin:4px 16px 0}
+  .sectlab{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin:18px 16px 2px}
+  input[type=file]{display:none}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="date" id="todayLabel">Today</div>
+    <h1 id="greeting">Protein Tracker</h1>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="navday" onclick="shiftDay(-1)">‹</button>
+    <button class="navday" onclick="shiftDay(1)" id="nextBtn">›</button>
+  </div>
+</div>
+
+<!-- TODAY -->
+<div class="view on" id="v-today">
+  <div class="ringcard">
+    <div class="ringwrap">
+      <svg width="128" height="128" viewBox="0 0 128 128">
+        <circle cx="64" cy="64" r="56" fill="none" stroke="var(--line)" stroke-width="12"/>
+        <circle id="ring" cx="64" cy="64" r="56" fill="none" stroke="var(--brand)" stroke-width="12"
+          stroke-linecap="round" stroke-dasharray="351.86" stroke-dashoffset="351.86"/>
+      </svg>
+      <div class="ringtext"><div class="big" id="ringG">0</div><div class="sub" id="ringGoal">/ 75 g</div></div>
+    </div>
+    <div class="ringside">
+      <div class="lab">Protein today</div>
+      <div class="remain" id="remainTxt">75 g to go</div>
+      <div class="mini">
+        <span class="chip2" id="pctChip">0%</span>
+        <span class="chip2 g" id="mealsChip">0 items</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="mealsWrap"></div>
+
+  <div class="sectlab">Daily habits</div>
+  <div class="habits">
+    <div class="hcard">
+      <div class="ht">💧 Water <span id="waterGoalLab" style="float:right"></span></div>
+      <div class="stepper">
+        <button onclick="addWater(-1)">−</button>
+        <div class="val"><span id="waterVal">0</span><small> glasses</small></div>
+        <button onclick="addWater(1)">+</button>
+      </div>
+    </div>
+    <div class="hcard">
+      <div class="ht">😴 Sleep</div>
+      <input class="sleepin" id="sleepIn" type="number" inputmode="decimal" placeholder="— hrs" step="0.5" min="0" max="16" onchange="setSleep(this.value)">
+    </div>
+    <div class="hcard" style="grid-column:1/3">
+      <div class="ht">🧘 Movement</div>
+      <div class="toggles">
+        <button class="tg" id="tgYoga" onclick="toggleHabit('yoga')">Yoga</button>
+        <button class="tg" id="tgWalk" onclick="toggleHabit('walk')">Walk</button>
+      </div>
+    </div>
+  </div>
+  <div style="height:8px"></div>
+</div>
+
+<!-- STATS -->
+<div class="view" id="v-stats">
+  <div class="statgrid">
+    <div class="sg"><div class="n" id="st-avg">—</div><div class="l">Avg protein / day</div></div>
+    <div class="sg"><div class="n" id="st-streak">—</div><div class="l">Goal streak 🔥</div></div>
+    <div class="sg"><div class="n" id="st-hit">—</div><div class="l">Days hit goal</div></div>
+    <div class="sg"><div class="n" id="st-best">—</div><div class="l">Best day</div></div>
+  </div>
+  <div class="statcard">
+    <h3 style="font-size:15px">Last 7 days — protein</h3>
+    <div class="hint" style="margin:2px 0 0;padding:0">Green = goal hit · dashed line = goal</div>
+    <div class="bars" id="weekBars"></div>
+  </div>
+  <div class="statcard">
+    <h3 style="font-size:15px">This week's habits</h3>
+    <div id="habitStats" style="margin-top:10px;font-size:14px;line-height:2"></div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="view" id="v-history">
+  <div style="height:6px"></div>
+  <div id="historyWrap"></div>
+</div>
+
+<!-- SETTINGS -->
+<div class="view" id="v-settings">
+  <div style="height:6px"></div>
+  <div class="setrow">
+    <label>Daily protein goal (g)</label>
+    <input type="number" id="setGoal" inputmode="numeric" onchange="setGoalVal(this.value)">
+  </div>
+  <div class="setrow">
+    <label>Daily water goal (glasses)</label>
+    <input type="number" id="setWater" inputmode="numeric" onchange="setWaterGoal(this.value)">
+  </div>
+  <div class="sectlab">Backup</div>
+  <p class="hint">Data is saved on this device. Export a backup file now and then, or to move to a new phone.</p>
+  <button class="btn o" onclick="exportData()">⬇︎ Export backup</button>
+  <button class="btn o" onclick="document.getElementById('importFile').click()">⬆︎ Import backup</button>
+  <input type="file" id="importFile" accept="application/json" onchange="importData(this.files[0])">
+  <div class="sectlab">Reset</div>
+  <button class="btn d" onclick="resetAll()">Delete all data</button>
+  <p class="hint" style="text-align:center;margin-top:18px">Made with care 💜 — for the next few months of strong, healthy eating.</p>
+</div>
+
+<!-- ADD FOOD SHEET -->
+<div class="scrim" id="scrim">
+  <div class="sheet">
+    <div class="sh-h">
+      <h3 id="sheetTitle">Add to Breakfast</h3>
+      <button class="x" onclick="closeSheet()">✕</button>
+    </div>
+    <div class="search">
+      <input id="foodSearch" type="text" placeholder="Search food…" oninput="renderFoodList()">
+    </div>
+    <div class="foodlist" id="foodList"></div>
+    <div class="customrow">
+      <input class="cn" id="cName" type="text" placeholder="Custom food">
+      <input class="cg" id="cGrams" type="number" inputmode="decimal" placeholder="g">
+      <button class="add" onclick="addCustom()">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- TABBAR -->
+<div class="tabbar">
+  <button class="on" id="tab-today" onclick="showView('today')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Today</button>
+  <button id="tab-stats" onclick="showView('stats')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
+  <button id="tab-history" onclick="showView('history')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v5l3 2M3 12a9 9 0 1 0 9-9 9 9 0 0 0-7 3.5M3 4v4h4"/></svg>History</button>
+  <button id="tab-settings" onclick="showView('settings')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1l-.4-2.5h-4l-.4 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6a7 7 0 0 0 .1-1z"/></svg>Settings</button>
+</div>
+
+<script>
+/* ---------- Food database (Indian veg, protein g per serving) ---------- */
+const FOODS = [
+  {n:"Soaked oats (40g)", p:5, m:"Breakfast"},
+  {n:"Mixed seeds (1 tbsp)", p:2, m:"Breakfast"},
+  {n:"Chia seeds (1 tbsp)", p:2, m:"Breakfast"},
+  {n:"Peanut butter (1 tbsp)", p:4, m:"Breakfast"},
+  {n:"Besan chilla (1)", p:9, m:"Breakfast"},
+  {n:"Moong dal chilla (1)", p:7, m:"Breakfast"},
+  {n:"Sprouts (1 cup)", p:6, m:"Breakfast"},
+  {n:"Milk (1 cup, 250ml)", p:8, m:"Breakfast"},
+  {n:"Curd / dahi (1 cup)", p:9, m:"Snack"},
+  {n:"Paneer (50g)", p:9, m:"Lunch"},
+  {n:"Paneer (100g)", p:18, m:"Lunch"},
+  {n:"Tofu (100g)", p:10, m:"Lunch"},
+  {n:"Dal / lentils (1 cup)", p:9, m:"Lunch"},
+  {n:"Rajma cooked (1 cup)", p:9, m:"Lunch"},
+  {n:"Chana / chickpeas (1 cup)", p:12, m:"Lunch"},
+  {n:"Black chana (1 cup)", p:11, m:"Lunch"},
+  {n:"Soya chunks (1 cup)", p:18, m:"Dinner"},
+  {n:"Edamame (1 cup)", p:17, m:"Snack"},
+  {n:"Roti / chapati (1)", p:3, m:"Lunch"},
+  {n:"Rice cooked (1 cup)", p:4, m:"Lunch"},
+  {n:"Quinoa cooked (1 cup)", p:8, m:"Lunch"},
+  {n:"Almonds (10)", p:3, m:"Snack"},
+  {n:"Walnuts (handful)", p:3, m:"Snack"},
+  {n:"Peanuts (1 tbsp)", p:4, m:"Snack"},
+  {n:"Cheese slice (1)", p:4, m:"Snack"},
+  {n:"Greek yogurt (1 cup)", p:17, m:"Snack"},
+  {n:"Protein shake (1 scoop)", p:24, m:"Snack"},
+  {n:"Egg (1, boiled)", p:6, m:"Breakfast"},
+  {n:"Apple", p:0.5, m:"Snack"},
+  {n:"Banana", p:1, m:"Snack"},
+];
+const MEALS = ["Breakfast","Lunch","Snack","Dinner"];
+
+/* ---------- State ---------- */
+const KEY = "proteinTrackerData_v1";
+let data = load();
+let cursor = todayKey();      // which date is shown
+let activeMeal = "Breakfast";
+
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d&&d.days) return d; }catch(e){}
+  return { goal:75, waterGoal:8, days:{} };
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(data)); }
+function todayKey(d){ d=d||new Date(); return d.toISOString().slice(0,10); }
+function dayObj(k){ if(!data.days[k]) data.days[k]={protein:[],water:0,sleep:null,yoga:false,walk:false}; return data.days[k]; }
+function fmtDate(k){ const d=new Date(k+"T00:00:00");
+  return d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}); }
+function shortDate(k){ const d=new Date(k+"T00:00:00");
+  return d.toLocaleDateString(undefined,{weekday:'short',day:'numeric'}); }
+
+/* ---------- Today rendering ---------- */
+function totalP(k){ return dayObj(k).protein.reduce((s,i)=>s+i.grams,0); }
+
+function renderToday(){
+  const day = dayObj(cursor);
+  const isToday = cursor===todayKey();
+  document.getElementById('todayLabel').textContent = isToday ? "Today" : "Viewing";
+  document.getElementById('greeting').textContent = fmtDate(cursor);
+  document.getElementById('nextBtn').style.visibility = isToday ? 'hidden':'visible';
+
+  const tot = Math.round(totalP(cursor)*10)/10;
+  const goal = data.goal;
+  const pct = Math.min(100, Math.round(tot/goal*100));
+  const C=351.86;
+  const ring=document.getElementById('ring');
+  ring.style.strokeDashoffset = C - C*Math.min(1,tot/goal);
+  ring.style.stroke = tot>=goal ? 'var(--green)' : 'var(--brand)';
+  document.getElementById('ringG').textContent = tot;
+  document.getElementById('ringGoal').textContent = "/ "+goal+" g";
+  const remain = Math.max(0, Math.round((goal-tot)*10)/10);
+  document.getElementById('remainTxt').textContent = remain>0 ? remain+" g to go" : "Goal reached! 🎉";
+  document.getElementById('pctChip').textContent = pct+"%";
+  document.getElementById('mealsChip').textContent = day.protein.length+" item"+(day.protein.length===1?"":"s");
+
+  // meals
+  let html="";
+  MEALS.forEach(m=>{
+    const items = day.protein.filter(i=>i.meal===m);
+    const mt = items.reduce((s,i)=>s+i.grams,0);
+    html += `<div class="meal"><h3>${m}<span class="mt">${Math.round(mt*10)/10} g</span></h3>`;
+    items.forEach(i=>{
+      html += `<div class="item"><span class="nm">${esc(i.name)}</span>
+        <span style="display:flex;align-items:center"><span class="gr">${i.grams} g</span>
+        <button class="del" onclick="delItem('${i.id}')">×</button></span></div>`;
+    });
+    html += `<button class="addbtn" onclick="openSheet('${m}')">+ Add food</button></div>`;
+  });
+  document.getElementById('mealsWrap').innerHTML = html;
+
+  // habits
+  document.getElementById('waterVal').textContent = day.water;
+  document.getElementById('waterGoalLab').textContent = day.water>=data.waterGoal?'✓':(day.water+'/'+data.waterGoal);
+  document.getElementById('sleepIn').value = day.sleep ?? "";
+  document.getElementById('tgYoga').classList.toggle('on', day.yoga);
+  document.getElementById('tgWalk').classList.toggle('on', day.walk);
+}
+function esc(s){ return (s+"").replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])); }
+
+function shiftDay(n){
+  const d=new Date(cursor+"T00:00:00"); d.setDate(d.getDate()+n);
+  const k=todayKey(d);
+  if(k>todayKey()) return; // no future
+  cursor=k; renderAll();
+}
+
+/* ---------- Items ---------- */
+function delItem(id){ const day=dayObj(cursor);
+  day.protein=day.protein.filter(i=>i.id!==id); save(); renderToday(); }
+function addItem(name,grams,meal){ grams=parseFloat(grams); if(!grams||grams<=0) return;
+  dayObj(cursor).protein.push({id:Date.now()+""+Math.random().toString(36).slice(2,6),name,grams:Math.round(grams*10)/10,meal});
+  save(); }
+
+/* ---------- Add sheet ---------- */
+function openSheet(meal){ activeMeal=meal;
+  document.getElementById('sheetTitle').textContent="Add to "+meal;
+  document.getElementById('foodSearch').value="";
+  document.getElementById('cName').value=""; document.getElementById('cGrams').value="";
+  renderFoodList(); document.getElementById('scrim').classList.add('on'); }
+function closeSheet(){ document.getElementById('scrim').classList.remove('on'); }
+function renderFoodList(){
+  const q=document.getElementById('foodSearch').value.toLowerCase();
+  const list=FOODS.filter(f=>f.n.toLowerCase().includes(q))
+    .sort((a,b)=>(a.m===activeMeal?-1:0)-(b.m===activeMeal?-1:0));
+  document.getElementById('foodList').innerHTML = list.map((f,idx)=>{
+    const i=FOODS.indexOf(f);
+    return `<div class="frow"><div class="fl"><div class="fn">${esc(f.n)}</div>
+      <div class="fp">${f.p} g protein</div></div>
+      <button class="add" onclick="quickAdd(${i})">+ ${f.p}g</button></div>`;
+  }).join("") || `<div class="empty">No match. Add it as a custom food below.</div>`;
+}
+function quickAdd(i){ const f=FOODS[i]; addItem(f.n,f.p,activeMeal); renderToday();
+  const el=event.target; el.textContent="Added ✓"; el.style.background="var(--green)";
+  setTimeout(()=>{el.textContent="+ "+f.p+"g";el.style.background="";},700); }
+function addCustom(){ const n=document.getElementById('cName').value.trim()||"Custom";
+  const g=document.getElementById('cGrams').value;
+  if(!g){alert("Enter protein grams");return;}
+  addItem(n,g,activeMeal); renderToday(); closeSheet(); }
+
+/* ---------- Habits ---------- */
+function addWater(n){ const day=dayObj(cursor); day.water=Math.max(0,day.water+n); save(); renderToday(); }
+function setSleep(v){ dayObj(cursor).sleep = v===""?null:parseFloat(v); save(); }
+function toggleHabit(h){ const day=dayObj(cursor); day[h]=!day[h]; save(); renderToday(); }
+
+/* ---------- Stats ---------- */
+function lastNDays(n){ const arr=[]; const t=new Date(todayKey()+"T00:00:00");
+  for(let i=n-1;i>=0;i--){ const d=new Date(t); d.setDate(d.getDate()-i); arr.push(todayKey(d)); } return arr; }
+function renderStats(){
+  const keys=Object.keys(data.days).filter(k=>data.days[k].protein.length||data.days[k].water||data.days[k].sleep);
+  const totals=keys.map(k=>totalP(k)).filter(t=>t>0);
+  const avg = totals.length? Math.round(totals.reduce((a,b)=>a+b,0)/totals.length):0;
+  const hit = totals.filter(t=>t>=data.goal).length;
+  const best = totals.length?Math.round(Math.max(...totals)):0;
+  document.getElementById('st-avg').textContent = avg+"g";
+  document.getElementById('st-hit').textContent = hit;
+  document.getElementById('st-best').textContent = best+"g";
+  // streak (consecutive days up to today hitting goal)
+  let streak=0; const back=lastNDays(60).reverse();
+  for(const k of back){ if(totalP(k)>=data.goal) streak++; else break; }
+  document.getElementById('st-streak').textContent = streak;
+
+  // week bars
+  const wk=lastNDays(7); const max=Math.max(data.goal, ...wk.map(k=>totalP(k)),1);
+  document.getElementById('weekBars').innerHTML = wk.map(k=>{
+    const t=totalP(k); const h=Math.round(t/max*100);
+    const hit=t>=data.goal;
+    return `<div class="barwrap"><div class="bar ${hit?'hit':''}" style="height:${h}%">
+      ${t>0?`<span class="bv">${Math.round(t)}</span>`:''}</div>
+      <div class="bd">${new Date(k+'T00:00:00').toLocaleDateString(undefined,{weekday:'narrow'})}</div></div>`;
+  }).join("");
+
+  // habit stats this week
+  const wkDays=wk.map(k=>data.days[k]).filter(Boolean);
+  const yoga=wk.filter(k=>data.days[k]&&data.days[k].yoga).length;
+  const walk=wk.filter(k=>data.days[k]&&data.days[k].walk).length;
+  const sleeps=wk.map(k=>data.days[k]&&data.days[k].sleep).filter(x=>x);
+  const avgSleep=sleeps.length?(sleeps.reduce((a,b)=>a+b,0)/sleeps.length).toFixed(1):"—";
+  const avgWater=(wk.reduce((s,k)=>s+(data.days[k]?data.days[k].water:0),0)/7).toFixed(1);
+  document.getElementById('habitStats').innerHTML =
+    `💧 Avg water: <b>${avgWater}</b> glasses/day<br>
+     😴 Avg sleep: <b>${avgSleep}</b> hrs/night<br>
+     🧘 Yoga: <b>${yoga}/7</b> days · 🚶 Walk: <b>${walk}/7</b> days`;
+}
+
+/* ---------- History ---------- */
+function renderHistory(){
+  const keys=Object.keys(data.days).filter(k=>data.days[k].protein.length||data.days[k].water||data.days[k].sleep!=null||data.days[k].yoga||data.days[k].walk)
+    .sort().reverse();
+  if(!keys.length){ document.getElementById('historyWrap').innerHTML=`<div class="empty">No entries yet. Start logging on the Today tab.</div>`; return; }
+  document.getElementById('historyWrap').innerHTML = keys.map(k=>{
+    const t=Math.round(totalP(k)); const d=data.days[k]; const hit=t>=data.goal;
+    const bits=[]; if(d.water)bits.push(d.water+" 💧"); if(d.sleep)bits.push(d.sleep+"h 😴");
+    if(d.yoga)bits.push("🧘"); if(d.walk)bits.push("🚶");
+    return `<div class="hrow" onclick="gotoDay('${k}')"><div>
+      <div class="hd">${fmtDate(k)}<span class="badge ${hit?'g':'a'}"></span></div>
+      <div class="hsub">${bits.join("  ·  ")||"—"}</div></div>
+      <div class="hg">${t}<small>g</small></div></div>`;
+  }).join("");
+}
+function gotoDay(k){ cursor=k; showView('today'); }
+
+/* ---------- Settings / data ---------- */
+function setGoalVal(v){ v=parseInt(v); if(v>0){data.goal=v;save();renderAll();} }
+function setWaterGoal(v){ v=parseInt(v); if(v>0){data.waterGoal=v;save();renderAll();} }
+function exportData(){ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download="protein-backup-"+todayKey()+".json"; a.click(); }
+function importData(file){ if(!file)return; const r=new FileReader();
+  r.onload=e=>{ try{ const d=JSON.parse(e.target.result);
+    if(d&&d.days){ data=d; if(!data.goal)data.goal=75; if(!data.waterGoal)data.waterGoal=8; save(); renderAll(); alert("Backup restored ✓"); }
+    else alert("That doesn't look like a backup file."); }catch(err){ alert("Could not read file."); } };
+  r.readAsText(file); }
+function resetAll(){ if(confirm("Delete ALL logged data? This cannot be undone.")){
+  if(confirm("Really delete everything?")){ data={goal:data.goal,waterGoal:data.waterGoal,days:{}}; save(); renderAll(); } } }
+
+/* ---------- Views ---------- */
+function showView(v){
+  ['today','stats','history','settings'].forEach(x=>{
+    document.getElementById('v-'+x).classList.toggle('on',x===v);
+    document.getElementById('tab-'+x).classList.toggle('on',x===v);
+  });
+  if(v==='stats')renderStats(); if(v==='history')renderHistory(); if(v==='today')renderToday();
+  window.scrollTo(0,0);
+}
+function renderAll(){ renderToday(); renderStats(); renderHistory();
+  document.getElementById('setGoal').value=data.goal;
+  document.getElementById('setWater').value=data.waterGoal; }
+
+document.getElementById('scrim').addEventListener('click',e=>{ if(e.target.id==='scrim')closeSheet(); });
+renderAll();
+</script>
+</body>
+</html>
